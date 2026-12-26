@@ -131,7 +131,7 @@ is based on Hesterberg (2015) and Davison and Hinkley (1997) .
   resamples of resamples. See
   [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md).
 
-By default, all but the studendized t-interval confidence interval and
+By default, all but the studentized t-interval confidence interval and
 the bias-corrected and accelerated confidence interval are calculated.
 The reason for excluding these quantities by default are that both
 require an additional resampling step. The former requires jackknife
@@ -187,17 +187,17 @@ a <- csem(satisfaction, model, .resample_method = "bootstrap", .R = 20,
 inf <- infer(a)
 
 inf$Path_estimates$CI_basic
-#>      EXPE ~ IMAG QUAL ~ EXPE VAL ~ EXPE VAL ~ QUAL SAT ~ IMAG SAT ~ EXPE
-#> 95%L   0.5735542    1.014978  -5.379853   4.589477 -0.1481631   1.086224
-#> 95%U   0.7522039    1.053398  -3.707780   6.242842  0.2084378   3.175160
-#>      SAT ~ QUAL SAT ~ VAL LOY ~ IMAG LOY ~ SAT
-#> 95%L  -4.354884  1.382533  0.1566151 0.3911804
-#> 95%U  -1.621057  2.379172  0.4579594 0.6527639
+#>      EXPE ~ IMAG QUAL ~ EXPE VAL ~ EXPE VAL ~ QUAL  SAT ~ IMAG SAT ~ EXPE
+#> 95%L   0.5817713    1.018792  -5.199919   3.153553 -0.42416216  0.1720381
+#> 95%U   0.8040232    1.092500  -2.304230   6.148406  0.06453827  2.8120225
+#>      SAT ~ QUAL SAT ~ VAL   LOY ~ IMAG LOY ~ SAT
+#> 95%L -4.3511169  1.633576 -0.001404299 0.4227607
+#> 95%U -0.8074644  3.019837  0.395929327 0.8074065
 inf$Indirect_effect$sd
 #> QUAL ~ IMAG  VAL ~ IMAG  VAL ~ EXPE  SAT ~ IMAG  SAT ~ EXPE  SAT ~ QUAL 
-#>  0.04966471  0.05809741  0.46387704  0.08080186  0.51938327  0.79550250 
+#>  0.06784070  0.07170106  0.86929985  0.07538974  0.71633764  1.42095541 
 #>  LOY ~ IMAG  LOY ~ EXPE  LOY ~ QUAL   LOY ~ VAL 
-#>  0.05611777  0.07211328  0.32266933  0.15804361 
+#>  0.07453696  0.09962875  0.33111401  0.24042124 
 
 ### Compute the bias-corrected and accelerated and/or the studentized t-inverval.
 ## For the studentied t-interval confidence interval a double bootstrap is required.

@@ -28,6 +28,15 @@
 - **Kjell S. Slupphaug**. Contributor.
   [](https://orcid.org/0009-0005-8324-2834)
 
+- **Jason J. Berger**. Contributor.
+  [](https://orcid.org/0009-0002-5207-9032)
+
+- **Michael S. Truong**. Contributor.
+  [](https://orcid.org/0009-0006-4521-6528)
+
+- **Mark Colley**. Contributor.
+  [](https://orcid.org/0000-0001-5207-5029)
+
 ## Citation
 
 Source:
@@ -35,12 +44,12 @@ Source:
 
 Rademaker, Manuel E. and Schuberth, Florian (2020). cSEM:
 Composite-Based Structural Equation Modeling. Package version:
-0.6.1.9000. URL: https://floschuberth.github.io/cSEM/.
+0.7.1.9000. URL: https://floschuberth.github.io/cSEM/.
 
     @Manual{,
       title = {cSEM: Composite-Based Structural Equation Modeling},
       author = {Manuel E. Rademaker and Florian Schuberth},
       year = {2020},
       url = {https://floschuberth.github.io/cSEM/},
-      note = {Package version: 0.6.1.9000},
+      note = {Package version: 0.7.1.9000},
     }

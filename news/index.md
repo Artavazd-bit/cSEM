@@ -1,11 +1,189 @@
 # Changelog
 
-## \<Development version: cSEM 0.6.1.9999
+## cSEM 0.7.1.9000 (development version)
 
-## cSEM 0.6.2
+- Fix bug in
+  [`calculateRelativeGoF()`](https://floschuberth.github.io/cSEM/reference/calculateRelativeGoF.md):
+  the outer model term averaged `loading^2 / eigenvalue` over all
+  indicators instead of averaging the sum of squared loadings divided by
+  the largest eigenvalue over constructs (Tenenhaus et al. 2004, Eq. 3).
+  Values were too small by the factor sqrt(Q/P), with Q the number of
+  constructs with more than one indicator and P their number of
+  indicators. The function now also returns a real instead of a complex
+  number and reproduces the relative GoF of Henseler and Sarstedt
+  (2013). It warns if constructs modeled as common factors are
+  disattenuated, since the index can then exceed 1. Results therefore
+  differ from earlier versions. Thanks to M-Colley for this contribution
+  ([\#649](https://github.com/FloSchuberth/cSEM/issues/649)).
 
-- Extend calculateHTMT() to allow for asymptotic inference for the HTMT.
-  Thanks to Jason Berger for his contribution.
+- Fix bug in
+  [`calculateDf()`](https://floschuberth.github.io/cSEM/reference/calculateDf.md)
+  and
+  [`calculateCN()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  for multi-group results: `.null_model` and `.alpha` were not passed on
+  to the groups, so both functions returned the values for the default
+  arguments without a warning. Results of direct calls with non-default
+  arguments therefore differ from earlier versions.
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  is not affected. Thanks to M-Colley for this contribution
+  ([\#648](https://github.com/FloSchuberth/cSEM/issues/648)).
+
+- Fix bug in
+  [`calculateGFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  for `.type_gfi = "ML"` (the default) and `"GLS"`: the traces in the
+  GFI were computed as `trace(t(A) %*% A)` instead of `trace(A %*% A)`.
+  Since `A` is not symmetric, the two differ. The GFI is now computed as
+  in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS.
+  This also affects the GFI reported by
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  and
+  [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)
+  with `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"`
+  therefore differ from earlier versions. For example, the GFI of the
+  model in the README changes from 0.728 to 0.813. `.type_gfi = "ULS"`
+  is not affected. Thanks to M-Colley for this contribution
+  ([\#646](https://github.com/FloSchuberth/cSEM/issues/646)).
+
+- Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html): the
+  `lm` benchmark regressed the endogenous indicators on the exogenous
+  indicators without an intercept. For data that are not centered,
+  benchmark predictions, residuals, RMSE and MAE were wrong, which
+  typically made the benchmark look worse than the target model. The
+  regression now includes an intercept and matches
+  [`lm()`](https://rdrr.io/r/stats/lm.html). Q2_predict is not affected.
+  Results for `.benchmark = "lm"` (the default) will therefore differ
+  from earlier versions. Thanks to M-Colley for this contribution
+  ([\#651](https://github.com/FloSchuberth/cSEM/issues/651)).
+
+- Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
+  `.approach_weights = "GENVAR"` or `"SSQCORR"`: both criteria were
+  evaluated on the sum of all composite correlations instead of the
+  composite correlation matrix. As a consequence, `"GENVAR"` returned
+  the `"SUMCORR"` solution, and `"SSQCORR"` minimized the absolute sum
+  of the composite correlations. Both criteria are now optimized as
+  defined by Kettenring (1971). Estimates obtained with `"GENVAR"` and
+  `"SSQCORR"` differ from earlier versions. Thanks to M-Colley for this
+  contribution
+  ([\#650](https://github.com/FloSchuberth/cSEM/issues/650)).
+
+- The signs of the weights obtained by Kettenring’s approaches
+  (`"SUMCORR"`, `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now
+  determined. For `"SUMCORR"`, the sum of all composite loadings is
+  positive. For the other approaches, the sum of the composite loadings
+  of each block is positive. Previously, the signs were arbitrary. Signs
+  of weights and loadings can therefore differ from earlier versions.
+
+- Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html) for
+  multi-group models: only `.benchmark`, `.cv_folds`,
+  `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the
+  groups. All other arguments, including `.seed`, `.approach_predict`
+  and `.disattenuate`, were silently replaced by their defaults. Results
+  for multi-group models can therefore differ from earlier versions.
+
+- [`predict()`](https://rdrr.io/r/stats/predict.html) is now an S3
+  method for [`stats::predict()`](https://rdrr.io/r/stats/predict.html)
+  ([`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md))
+  instead of a separate exported function. Previously, attaching cSEM
+  masked [`stats::predict()`](https://rdrr.io/r/stats/predict.html), so
+  [`predict()`](https://rdrr.io/r/stats/predict.html) failed for other
+  model classes such as `lm`. The first argument is renamed from
+  `.object` to `object`. `predict(.object = res)` still works but is
+  deprecated. [`cSEM::predict()`](https://rdrr.io/r/stats/predict.html)
+  no longer exists; use
+  [`predict()`](https://rdrr.io/r/stats/predict.html) instead. Thanks to
+  stolucc for reporting this issue and proposing a fix, and to M-Colley
+  for this contribution
+  ([\#643](https://github.com/FloSchuberth/cSEM/issues/643),
+  [\#645](https://github.com/FloSchuberth/cSEM/issues/645)).
+
+- Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md): PCA
+  weights, i.e., `.approach_weights = "PCA"` or `"PCA"` as a mode in
+  `.PLS_modes`, failed with an error if a construct had a single
+  indicator, because
+  [`psych::principal()`](https://rdrr.io/pkg/psych/man/principal.html)
+  does not accept a 1 x 1 correlation matrix. PCA weights are now
+  computed directly from the eigendecomposition of the indicator
+  correlation matrix of each block: the weights are the first
+  eigenvector divided by the square root of the largest eigenvalue, with
+  the sign chosen such that the weights sum to a positive value.
+  Constructs with a single indicator obtain a weight of 1. Weights of
+  constructs with more than one indicator are unchanged. Thanks to
+  stolucc for reporting this issue
+  ([\#642](https://github.com/FloSchuberth/cSEM/issues/642)).
+
+-Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+
+- Fix bug in
+  [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md):
+  `.sign_change_option = "individual"` did not work. The internal helper
+  `reverseSign()` started from an empty list instead of the resampled
+  estimates, so resampling failed with an error as soon as a sign
+  differed from the original estimate (for second-order models in every
+  resample). In addition, total and indirect effects were flipped
+  according to the sign pattern of the weights instead of their own.
+  Each parameter whose sign differs from the original estimate is now
+  multiplied by -1, and all other estimates are kept unchanged.
+  Bootstrap results obtained with `.sign_change_option = "individual"`
+  will therefore differ from those of earlier versions.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  now stops if categorical indicators are involved, i.e., if polychoric
+  or polyserial correlations are used (e.g., OrdPLS). The weights then
+  refer to the latent response variables underlying the categorical
+  indicators, so composite scores based on the observed indicators are
+  not meaningful.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  now checks `.R` and `.approach_p_adjust` before the permutation runs
+  start.
+
+- Fix bug in
+  [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  the Step 2 composite scores are now computed from the standardized
+  pooled indicators. Previously, the test statistic c and its p-value
+  depended on the units of the indicators, although the weights did not.
+  Results change for data that are not standardized. Thanks to
+  bashar-al-aghao for reporting this issue.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  p-values are now computed with the correction of Phipson and Smyth
+  (2010), as in
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md),
+  so they never equal 0. Step 3 p-values are computed from the
+  equal-tailed permutation distribution, which corresponds to the
+  percentile interval used by Henseler et al. (2016). P-values therefore
+  differ slightly from previous versions.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  regains an `.alpha` argument (default 0.05) to set the significance
+  level(s). It had been removed in cSEM 0.3.0
+  ([\#393](https://github.com/FloSchuberth/cSEM/issues/393)). `.alpha`
+  does not affect the test statistics or p-values. For each level,
+  [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  returns the lower quantile of the Step 2 permutation distribution
+  (`Critical_value`), the Step 3 percentile intervals
+  (`Permutation_interval`), and the test decisions (`Decision`).
+  Quantiles and intervals are computed as order statistics, so they
+  agree with the unadjusted p-values. The print method shows the
+  quantiles.
+
+- Fix bug in
+  [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  with three or more groups, Step 3 results could be printed under the
+  wrong group pair, and with ten or more groups Step 2 p-values could be
+  assigned to the wrong pair.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  `.R` larger than 10,000 no longer causes an error. A warning is issued
+  when more than two groups are compared without p-value adjustment and
+  when the pooled estimation in Step 3 is inadmissible. An informative
+  error is returned if all permutation runs are inadmissible.
+
+## cSEM 0.7.1
+
+CRAN release: 2026-09-08
 
 - Fix bug in calculating the moments used to estimate non-linear models.
 
@@ -14,8 +192,8 @@
 - Fix issue with setting a seed in non-interactive session. Thanks to
   Kjell S. Slupphaug and Jason Berger for their contribution.
 
-- Fix bug in PLS-PM estimation of non-linear models involing
-  second-order constructs. Thanks Thanks to Kjell S. Slupphaug for this
+- Fix bug in PLS-PM estimation of non-linear models involving
+  second-order constructs. Thanks to Kjell S. Slupphaug for this
   contribution.
 
 - Fix smaller issue in the print function for
@@ -119,16 +297,14 @@ CRAN release: 2022-11-24
   ([\#441](https://github.com/FloSchuberth/cSEM/issues/441))
 
 - The default value for argument `.r` (the number of repetitions) of
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  was changed from 10 to 1 since more than one repetition is hardly ever
-  necessary.
+  [`predict()`](https://rdrr.io/r/stats/predict.html) was changed from
+  10 to 1 since more than one repetition is hardly ever necessary.
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  is now able to predict categorical indicators (a procedure known as
-  OrdPLScPredict).
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  therefore gains a number of new arguments, namely:
-  `.approach_score_target`, `.sim_points`, `.treat_as_continuous`, and
+- [`predict()`](https://rdrr.io/r/stats/predict.html) is now able to
+  predict categorical indicators (a procedure known as OrdPLScPredict).
+  [`predict()`](https://rdrr.io/r/stats/predict.html) therefore gains a
+  number of new arguments, namely: `.approach_score_target`,
+  `.sim_points`, `.treat_as_continuous`, and
   `.approach_score_benchmark`.
 
 - Removed argument `.verbose` from
@@ -141,9 +317,8 @@ CRAN release: 2022-11-24
   construct is supplied
   ([\#441](https://github.com/FloSchuberth/cSEM/issues/441))
 
-- Bug fix:
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  no longer fails when LOOCV is used
+- Bug fix: [`predict()`](https://rdrr.io/r/stats/predict.html) no longer
+  fails when LOOCV is used
   ([\#337](https://github.com/FloSchuberth/cSEM/issues/337))
 
 - Bug fix: fix print method for
@@ -157,15 +332,14 @@ CRAN release: 2022-11-24
   Ability Test (CVPAT) to compare the predictive performance of two
   models ([\#455](https://github.com/FloSchuberth/cSEM/issues/455))
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  is now able to perform predictions either based on the earliest
-  antecedents, i.e., the values of the indicators associated to
-  exogenous constructs or based on the direct antecedents, i.e., based
-  on the values or predictions associated to the direct antecedents
-  (3485)
+- [`predict()`](https://rdrr.io/r/stats/predict.html) is now able to
+  perform predictions either based on the earliest antecedents, i.e.,
+  the values of the indicators associated to exogenous constructs or
+  based on the direct antecedents, i.e., based on the values or
+  predictions associated to the direct antecedents (3485)
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  a variety of prediction metrics are added
+- [`predict()`](https://rdrr.io/r/stats/predict.html) a variety of
+  prediction metrics are added
 
 ## cSEM 0.4.0 (2021-04-20)
 
@@ -177,7 +351,7 @@ CRAN release: 2021-04-19
   [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md).
   The function conveniently exports the results from
   [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+  [`predict()`](https://rdrr.io/r/stats/predict.html),
   [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md)
   and
   [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)
@@ -191,10 +365,9 @@ CRAN release: 2021-04-19
   (thanks to [@Benjamin](https://github.com/Benjamin) Liengaard for
   pointing it out).
 
-- Bug fix:
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  no longer silently returns empty predictions when `.test_data` does
-  not contain rownames.
+- Bug fix: [`predict()`](https://rdrr.io/r/stats/predict.html) no longer
+  silently returns empty predictions when `.test_data` does not contain
+  rownames.
 
 - Bug fix: calculation of the MSE in `modelSelectionCriteria()` resulted
   in a vector of incorrect length. In some cases this affected the
@@ -300,7 +473,7 @@ CRAN release: 2020-10-12
   ([\#393](https://github.com/FloSchuberth/cSEM/issues/393))
 
 - Add checks to plot methods for
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+  [`predict()`](https://rdrr.io/r/stats/predict.html),
   `doFloodlightAnalysis`, and, `doFloodlightAnalysis`.
 
 - Several documentation updates and typo corrections.
@@ -449,13 +622,13 @@ CRAN release: 2020-03-29
 #### predict()
 
 - Update documentation for
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md).
+  [`predict()`](https://rdrr.io/r/stats/predict.html).
 
 - Integrate and document `cSEMPredict` method for generic function
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html). Now users
   may call [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on
   an object created by
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md).
+  [`predict()`](https://rdrr.io/r/stats/predict.html).
   ([\#337](https://github.com/FloSchuberth/cSEM/issues/337))
 
 - Add the density of the residuals as plot to
@@ -463,17 +636,15 @@ CRAN release: 2020-03-29
   ([\#337](https://github.com/FloSchuberth/cSEM/issues/337))
 
 - Remove argument `.only_common_factors` for postestimation function
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md).
-  Now
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  returns predictions for composite models as well. This will break
-  existing code that uses `predict(..., .only_common_factors = ...)`.
-  You will get an `unused argument (.only_common_factors = FALSE)`
-  error. Simply remove the argument to fix it.
+  [`predict()`](https://rdrr.io/r/stats/predict.html). Now
+  [`predict()`](https://rdrr.io/r/stats/predict.html) returns
+  predictions for composite models as well. This will break existing
+  code that uses `predict(..., .only_common_factors = ...)`. You will
+  get an `unused argument (.only_common_factors = FALSE)` error. Simply
+  remove the argument to fix it.
   ([\#330](https://github.com/FloSchuberth/cSEM/issues/330))
 
-- Fixed error in
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
+- Fixed error in [`predict()`](https://rdrr.io/r/stats/predict.html)
   when the dataset used to obtain `.object` contained a character
   column. ([\#345](https://github.com/FloSchuberth/cSEM/issues/345))
 

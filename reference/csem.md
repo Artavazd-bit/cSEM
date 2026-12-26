@@ -545,10 +545,11 @@ for details.
   Creates a plot of the model. For the help file see
   [`plot.cSEMResults_default()`](https://floschuberth.github.io/cSEM/reference/plot.cSEMResults_default.md).
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md):
+- [`predict()`](https://rdrr.io/r/stats/predict.html):
 
   Predict endogenous indicator scores and compute common prediction
-  metrics.
+  metrics. For the help file see
+  [`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md).
 
 - [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md):
 
@@ -701,7 +702,7 @@ order composites of factors.” *Industrial Management & Data Systems*,
 [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),
 [`infer()`](https://floschuberth.github.io/cSEM/reference/infer.md),
 [`plot.cSEMResults_default()`](https://floschuberth.github.io/cSEM/reference/plot.cSEMResults_default.md),
-[`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+[`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md),
 [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md),
 [`verify()`](https://floschuberth.github.io/cSEM/reference/verify.md),
 [`testCVPAT()`](https://floschuberth.github.io/cSEM/reference/testCVPAT.md),
@@ -865,7 +866,7 @@ assess(res)
 #>  Chi_square_df    = 0.6660294
 #>  CFI              = 1
 #>  CN               = 1137.78
-#>  GFI              = 0.9920803
+#>  GFI              = 0.992863
 #>  IFI              = 1.005614
 #>  NFI              = 0.9889886
 #>  NNFI             = 1
